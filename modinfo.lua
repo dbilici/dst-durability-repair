@@ -1,0 +1,97 @@
+name = "Durability DST"
+description = [[
+Selected equipment no longer disappears at zero durability. Broken items lose
+their effects until repaired, and Thermal Stones no longer wear out.
+]]
+author = "Dogan"
+version = "1.2.1"
+
+api_version = 10
+dst_compatible = true
+dont_starve_compatible = false
+reign_of_giants_compatible = false
+shipwrecked_compatible = false
+
+all_clients_require_mod = true
+client_only_mod = false
+
+server_filter_tags = {
+    "items",
+    "tweaks",
+}
+
+local function ToggleOption(name, label, hover, default)
+    return {
+        name = name,
+        label = label,
+        hover = hover,
+        options = {
+            { description = "Enabled", data = true },
+            { description = "Disabled", data = false },
+        },
+        default = default,
+    }
+end
+
+configuration_options = {
+    ToggleOption(
+        "enable_sewable_items",
+        "Modify Sewable Items",
+        "Keep sewable wearables at zero and block equipping until repaired.",
+        true
+    ),
+    ToggleOption(
+        "enable_all_armor",
+        "Modify Other Armor",
+        "Keep other armor at zero and block equipping until repaired.",
+        true
+    ),
+    ToggleOption(
+        "enable_yellowamulet",
+        "Modify Yellow Amulet",
+        "Keep it at zero fuel and disable its effects until refueled.",
+        true
+    ),
+    ToggleOption(
+        "enable_armordreadstone",
+        "Modify Dreadstone Armor",
+        "Keep it at zero and require repair before it can be equipped again.",
+        true
+    ),
+    ToggleOption(
+        "enable_dreadstonehat",
+        "Modify Dreadstone Helm",
+        "Keep it at zero and require repair before it can be equipped again.",
+        true
+    ),
+    ToggleOption(
+        "enable_eyemaskhat",
+        "Modify Eye Mask",
+        "Keep it at zero durability and block equipping until repaired.",
+        true
+    ),
+    ToggleOption(
+        "enable_shieldofterror",
+        "Modify Shield of Terror",
+        "Keep it at zero durability and block equipping until repaired.",
+        true
+    ),
+    ToggleOption(
+        "enable_skeletonhat",
+        "Modify Bone Helm",
+        "Keep it at zero, block equipping and accept Nightmare Fuel repairs.",
+        true
+    ),
+    ToggleOption(
+        "enable_heatrock",
+        "Infinite Thermal Stone",
+        "Remove Thermal Stone wear and hide its durability percentage.",
+        true
+    ),
+    ToggleOption(
+        "debug_logging",
+        "Debug Logging",
+        "Write patch and item-event diagnostics to client/server logs.",
+        false
+    ),
+}
