@@ -6,9 +6,6 @@
   another to add the material item's remaining durability to the target.
 - Repair Combine caps the target at 100% durability and consumes one material
   item.
-- Dreadstone Armor, Dreadstone Helm and Battle Helm now always keep their
-  vanilla break/removal behavior.
-
 ## 1.2.2 - 2026-07-13
 
 - Non-repairable armor now keeps the vanilla break/removal behavior.

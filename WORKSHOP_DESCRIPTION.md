@@ -11,8 +11,6 @@ combined to merge durability.
   percentages together, up to 100%. The material item is consumed.
 - **Yellow Amulet:** stays equipped at zero fuel, but its light, bloom, movement
   speed, sanity and shadow-level effects are disabled until refueled.
-- **Dreadstone Armor, Dreadstone Helm & Battle Helm:** keep their vanilla break
-  behavior and are not preserved at zero durability.
 - **Eye Mask & Shield of Terror:** unequip and persist at zero durability. They
   cannot be equipped again until fed and repaired.
 - **Bone Helm:** persists at zero, cannot be equipped while broken and accepts

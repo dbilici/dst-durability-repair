@@ -18,9 +18,6 @@ Bu DST modu özel ekipmanların kırılma davranışlarını değiştirir:
   hedef en fazla %100'e çıkar ve kaynak eşya tüketilir.
 - Yellow Amulet sıfır yakıtta takılı kalır; ışık, bloom, hız, sanity ve shadow
   level etkileri kapanır. Yakıt doldurulunca yeniden çalışır.
-- Dreadstone Armor (`armordreadstone`), Dreadstone Helm (`dreadstonehat`) ve
-  Battle Helm (`wathgrithr_improvedhat`) sıfırda vanilla davranışını korur;
-  kırılır ve yok olur.
 - Eye Mask ve Shield of Terror sıfırda kaybolmaz, otomatik çıkarılır ve tamir
   edilene kadar yeniden kuşanılamaz.
 - Bone Helm sıfırda kaybolmaz ve tamir edilene kadar giyilemez. Nightmare Fuel

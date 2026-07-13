@@ -92,12 +92,6 @@ local PERSISTENT_SPECIAL_ARMOR = {
     skeletonhat = true,
 }
 
-local ALWAYS_BREAK_ARMOR = {
-    armordreadstone = true,
-    dreadstonehat = true,
-    wathgrithr_improvedhat = true,
-}
-
 DebugLog("modmain loaded")
 
 local function IsMasterSim()
@@ -116,7 +110,6 @@ local function IsPatchableRepairableArmor(inst)
         and inst.components.equippable ~= nil
         and HasRepairPath(inst)
         and not PERSISTENT_SPECIAL_ARMOR[inst.prefab]
-        and not ALWAYS_BREAK_ARMOR[inst.prefab]
 end
 
 local function HasCombinableDurability(inst)
