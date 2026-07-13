@@ -7,6 +7,8 @@ Thermal Stones no longer wear out.
 ]]
 author = "Dogan"
 version = "1.3.0"
+icon_atlas = "modicon.xml"
+icon = "modicon.tex"
 
 api_version = 10
 dst_compatible = true
