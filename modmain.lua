@@ -38,8 +38,6 @@ end
 
 local SETTINGS = {
     yellowamulet = SettingEnabled("enable_yellowamulet"),
-    armordreadstone = SettingEnabled("enable_armordreadstone"),
-    dreadstonehat = SettingEnabled("enable_dreadstonehat"),
     eyemaskhat = SettingEnabled("enable_eyemaskhat"),
     shieldofterror = SettingEnabled("enable_shieldofterror"),
     skeletonhat = SettingEnabled("enable_skeletonhat"),
@@ -88,12 +86,16 @@ local SEWABLE_ITEMS = {
     polly_rogershat = true,
 }
 
-local SPECIAL_ARMOR = {
-    armordreadstone = true,
-    dreadstonehat = true,
+local PERSISTENT_SPECIAL_ARMOR = {
     eyemaskhat = true,
     shieldofterror = true,
     skeletonhat = true,
+}
+
+local ALWAYS_BREAK_ARMOR = {
+    armordreadstone = true,
+    dreadstonehat = true,
+    wathgrithr_improvedhat = true,
 }
 
 DebugLog("modmain loaded")
@@ -113,7 +115,8 @@ local function IsPatchableRepairableArmor(inst)
         and inst.components.inventoryitem ~= nil
         and inst.components.equippable ~= nil
         and HasRepairPath(inst)
-        and not SPECIAL_ARMOR[inst.prefab]
+        and not PERSISTENT_SPECIAL_ARMOR[inst.prefab]
+        and not ALWAYS_BREAK_ARMOR[inst.prefab]
 end
 
 local function HasCombinableDurability(inst)
@@ -620,13 +623,6 @@ local function RegisterCombineRepairAction()
 end
 
 RegisterPrefabPatch("yellowamulet", MakePersistentYellowAmulet)
-
-RegisterPrefabPatch("armordreadstone", function(inst)
-    MakePersistentArmor(inst, { "hardarmor", "shadow_item" })
-end)
-RegisterPrefabPatch("dreadstonehat", function(inst)
-    MakePersistentArmor(inst, { "hardarmor", "shadow_item" })
-end)
 
 RegisterPrefabPatch("eyemaskhat", MakePersistentArmor)
 RegisterPrefabPatch("shieldofterror", MakePersistentArmor)

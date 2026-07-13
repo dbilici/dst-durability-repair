@@ -61,18 +61,6 @@ configuration_options = {
         true
     ),
     ToggleOption(
-        "enable_armordreadstone",
-        "Modify Dreadstone Armor",
-        "Keep it at zero and require repair before it can be equipped again.",
-        true
-    ),
-    ToggleOption(
-        "enable_dreadstonehat",
-        "Modify Dreadstone Helm",
-        "Keep it at zero and require repair before it can be equipped again.",
-        true
-    ),
-    ToggleOption(
         "enable_eyemaskhat",
         "Modify Eye Mask",
         "Keep it at zero durability and block equipping until repaired.",
