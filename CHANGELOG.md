@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 - 2026-07-13
+
+- Added Repair Combine: use one matching armor, fueled or finiteuses item on
+  another to add the material item's remaining durability to the target.
+- Repair Combine caps the target at 100% durability and consumes one material
+  item.
+
+## 1.2.2 - 2026-07-13
+
+- Non-repairable armor now keeps the vanilla break/removal behavior.
+- Repairable armor still persists, unequips at zero durability and cannot be
+  equipped again until repaired.
+- When repairable equipment unequips at zero durability, a matching usable
+  replacement is equipped from inventory when available.
+- Yellow Amulet still stays equipped at zero fuel, but its effects are disabled
+  until refueled.
+
 ## 1.2.1 - 2026-07-09
 
 Internal cleanup; no gameplay changes intended.

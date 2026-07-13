@@ -1,10 +1,12 @@
-name = "Durability DST"
+name = "Durability & Repair"
 description = [[
-Selected equipment no longer disappears at zero durability. Broken items lose
-their effects until repaired, and Thermal Stones no longer wear out.
+Repairable equipment is unequipped at zero durability and waits for repair,
+except Yellow Amulet, which stays equipped but inert. Non-repairable armor
+breaks normally. Matching items can be combined to merge durability, and
+Thermal Stones no longer wear out.
 ]]
 author = "Dogan"
-version = "1.2.1"
+version = "1.3.0"
 
 api_version = 10
 dst_compatible = true
@@ -35,6 +37,12 @@ end
 
 configuration_options = {
     ToggleOption(
+        "enable_repair_combine",
+        "Repair Combine",
+        "Use one matching item on another to merge their remaining durability.",
+        true
+    ),
+    ToggleOption(
         "enable_sewable_items",
         "Modify Sewable Items",
         "Keep sewable wearables at zero and block equipping until repaired.",
@@ -42,14 +50,14 @@ configuration_options = {
     ),
     ToggleOption(
         "enable_all_armor",
-        "Modify Other Armor",
-        "Keep other armor at zero and block equipping until repaired.",
+        "Modify Repairable Armor",
+        "Only keep repairable armor at zero; non-repairable armor breaks normally.",
         true
     ),
     ToggleOption(
         "enable_yellowamulet",
         "Modify Yellow Amulet",
-        "Keep it at zero fuel and disable its effects until refueled.",
+        "Keep it equipped at zero fuel but disable its effects until refueled.",
         true
     ),
     ToggleOption(

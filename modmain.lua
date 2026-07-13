@@ -1,4 +1,4 @@
-local VERSION = "1.2.1"
+local VERSION = "1.3.0"
 local DEBUG_ENABLED = GetModConfigData("debug_logging") == true
 
 local function RuntimeName()
@@ -10,7 +10,7 @@ end
 
 local function WriteLog(message, ...)
     GLOBAL.print(string.format(
-        "[Durability DST %s][%s] %s",
+        "[Durability & Repair %s][%s] %s",
         VERSION,
         RuntimeName(),
         string.format(message, ...)
@@ -48,6 +48,10 @@ local SETTINGS = {
 
 local MODIFY_SEWABLE_ITEMS = SettingEnabled("enable_sewable_items")
 local MODIFY_ALL_ARMOR = SettingEnabled("enable_all_armor")
+local ENABLE_REPAIR_COMBINE = SettingEnabled("enable_repair_combine")
+
+local COMBINE_REPAIR_COMPONENT = "durability_dst_combinerepairable"
+local COMBINE_REPAIR_TAG = "durability_dst_combinerepairable"
 
 local SEWABLE_ITEMS = {
     earmuffshat = true,
@@ -94,6 +98,36 @@ local SPECIAL_ARMOR = {
 
 DebugLog("modmain loaded")
 
+local function IsMasterSim()
+    return GLOBAL.TheWorld ~= nil and GLOBAL.TheWorld.ismastersim
+end
+
+local function HasRepairPath(inst)
+    return inst.components.repairable ~= nil
+        or inst.components.fueled ~= nil
+        or inst.components.finiteuses ~= nil
+end
+
+local function IsPatchableRepairableArmor(inst)
+    return inst.components.armor ~= nil
+        and inst.components.inventoryitem ~= nil
+        and inst.components.equippable ~= nil
+        and HasRepairPath(inst)
+        and not SPECIAL_ARMOR[inst.prefab]
+end
+
+local function HasCombinableDurability(inst)
+    return inst.components.armor ~= nil
+        or inst.components.fueled ~= nil
+        or inst.components.finiteuses ~= nil
+end
+
+local function IsCombineRepairCandidate(inst)
+    return inst.prefab ~= "heatrock"
+        and inst.components.inventoryitem ~= nil
+        and HasCombinableDurability(inst)
+end
+
 local function IsEmpty(inst, component_name)
     local component = inst.components[component_name]
     return component ~= nil and component:GetPercent() <= 0
@@ -109,6 +143,42 @@ local function GetEquippedOwner(inst)
         or nil
 end
 
+local function FindReplacementEquipment(inventory, broken_item, component_name, equipslot)
+    if inventory.FindItem == nil then
+        return nil
+    end
+
+    return inventory:FindItem(function(item)
+        return item ~= broken_item
+            and item.prefab == broken_item.prefab
+            and item.components ~= nil
+            and item.components.equippable ~= nil
+            and item.components.equippable.equipslot == equipslot
+            and not IsEmpty(item, component_name)
+    end)
+end
+
+local function EquipReplacementIfAvailable(owner, broken_item, component_name, equipslot)
+    local inventory = owner.components.inventory
+    if inventory == nil or inventory.Equip == nil then
+        return
+    end
+
+    local replacement = FindReplacementEquipment(
+        inventory,
+        broken_item,
+        component_name,
+        equipslot
+    )
+    if replacement ~= nil then
+        DebugLog(
+            "%s: equipping matching replacement",
+            tostring(broken_item.prefab)
+        )
+        inventory:Equip(replacement)
+    end
+end
+
 local function UnequipIfEmpty(inst, component_name)
     if not IsEmpty(inst, component_name) then
         return
@@ -118,11 +188,13 @@ local function UnequipIfEmpty(inst, component_name)
     if owner ~= nil and owner.components.inventory ~= nil then
         DebugLog("%s: unequipping broken item", tostring(inst.prefab))
         local inventory = owner.components.inventory
-        local item = inventory:Unequip(inst.components.equippable.equipslot)
+        local equipslot = inst.components.equippable.equipslot
+        local item = inventory:Unequip(equipslot)
         if item ~= nil then
             -- Unequip only clears the equipment slot and returns the item; it
             -- does not put it back into an inventory slot by itself.
             inventory:GiveItem(item, nil, owner:GetPosition())
+            EquipReplacementIfAvailable(owner, item, component_name, equipslot)
         end
     end
 end
@@ -185,6 +257,30 @@ local function DisableArmorBenefitsAtZero(inst)
     OverrideWhenEmpty(inst, "armor", "shadowlevel", "GetCurrentLevel", 0)
 end
 
+local function UpdateTagsWhenEmpty(inst, component_name, tags)
+    local empty = IsEmpty(inst, component_name)
+    for _, tag in ipairs(tags) do
+        if empty then
+            inst:RemoveTag(tag)
+        else
+            inst:AddTag(tag)
+        end
+    end
+end
+
+local function WatchTagsWhileEmpty(inst, component_name, tags)
+    if tags == nil then
+        return
+    end
+
+    local function UpdateTags(item)
+        UpdateTagsWhenEmpty(item, component_name, tags)
+    end
+
+    inst:ListenForEvent("percentusedchange", UpdateTags)
+    UpdateTags(inst)
+end
+
 local function MakePersistentArmor(inst, disabled_tags)
     if inst._durability_dst_armor_patched then
         return
@@ -228,21 +324,7 @@ local function MakePersistentArmor(inst, disabled_tags)
         end
     end
 
-    if disabled_tags ~= nil then
-        local function UpdateTags(item)
-            local empty = IsEmpty(item, "armor")
-            for _, tag in ipairs(disabled_tags) do
-                if empty then
-                    item:RemoveTag(tag)
-                else
-                    item:AddTag(tag)
-                end
-            end
-        end
-        inst:ListenForEvent("percentusedchange", UpdateTags)
-        UpdateTags(inst)
-    end
-
+    WatchTagsWhileEmpty(inst, "armor", disabled_tags)
     RestrictEquipWhileEmpty(inst, "armor")
 end
 
@@ -452,6 +534,91 @@ local function RegisterPrefabPatch(prefab, patch_fn)
     end
 end
 
+local function RegisterCombineRepairAction()
+    if not ENABLE_REPAIR_COMBINE then
+        return
+    end
+
+    local repair_string = GLOBAL.STRINGS.ACTIONS.REPAIR ~= nil
+        and GLOBAL.STRINGS.ACTIONS.REPAIR.GENERIC
+        or "Repair"
+
+    local action = AddAction(
+        "DURABILITY_DST_COMBINE_REPAIR",
+        repair_string,
+        function(act)
+            local target = act.target
+            local material = act.invobject
+            if target ~= nil
+                and target.components ~= nil
+                and target.components[COMBINE_REPAIR_COMPONENT] ~= nil
+                and material ~= nil
+                and material:HasTag(COMBINE_REPAIR_TAG)
+            then
+                return target.components[COMBINE_REPAIR_COMPONENT]:Repair(
+                    act.doer,
+                    material
+                )
+            end
+            return false
+        end
+    )
+    action.mount_valid = true
+    action.encumbered_valid = true
+    action.priority = 2
+
+    local function ComponentActionCombineRepair(inst, doer, target, actions, right)
+        if not right
+            or target == nil
+            or inst == target
+            or inst.prefab ~= target.prefab
+            or not inst:HasTag(COMBINE_REPAIR_TAG)
+            or not target:HasTag(COMBINE_REPAIR_TAG)
+        then
+            return
+        end
+
+        if doer == nil or doer.replica == nil then
+            return
+        end
+
+        if doer.replica.rider ~= nil and doer.replica.rider:IsRiding() then
+            if not (target.replica ~= nil
+                and target.replica.inventoryitem ~= nil
+                and target.replica.inventoryitem:IsGrandOwner(doer)
+            ) then
+                return
+            end
+        elseif doer.replica.inventory ~= nil
+            and doer.replica.inventory:IsHeavyLifting()
+        then
+            return
+        end
+
+        table.insert(actions, GLOBAL.ACTIONS.DURABILITY_DST_COMBINE_REPAIR)
+    end
+
+    AddComponentAction(
+        "USEITEM",
+        "inventoryitem",
+        ComponentActionCombineRepair
+    )
+    AddStategraphActionHandler(
+        "wilson",
+        GLOBAL.ActionHandler(
+            GLOBAL.ACTIONS.DURABILITY_DST_COMBINE_REPAIR,
+            "dolongaction"
+        )
+    )
+    AddStategraphActionHandler(
+        "wilson_client",
+        GLOBAL.ActionHandler(
+            GLOBAL.ACTIONS.DURABILITY_DST_COMBINE_REPAIR,
+            "dolongaction"
+        )
+    )
+end
+
 RegisterPrefabPatch("yellowamulet", MakePersistentYellowAmulet)
 
 RegisterPrefabPatch("armordreadstone", function(inst)
@@ -477,22 +644,48 @@ end
 
 if MODIFY_ALL_ARMOR then
     AddPrefabPostInitAny(function(inst)
-        if inst.components.armor ~= nil
-            and inst.components.inventoryitem ~= nil
-            and inst.components.equippable ~= nil
-            and not SPECIAL_ARMOR[inst.prefab]
-        then
+        if IsPatchableRepairableArmor(inst) then
             ApplyPatchSafely(inst.prefab, inst, MakePersistentArmor)
         end
     end)
 end
 
+RegisterCombineRepairAction()
+
+if ENABLE_REPAIR_COMBINE then
+    AddPrefabPostInitAny(function(inst)
+        if IsMasterSim()
+            and IsCombineRepairCandidate(inst)
+            and inst.components[COMBINE_REPAIR_COMPONENT] == nil
+        then
+            inst:AddComponent(COMBINE_REPAIR_COMPONENT)
+        end
+    end)
+end
+
+local function CountMatchingInstances(predicate, patched_field)
+    local found = 0
+    local patched = 0
+
+    for _, inst in pairs(GLOBAL.Ents or {}) do
+        if predicate(inst) then
+            found = found + 1
+            if inst[patched_field] then
+                patched = patched + 1
+            end
+        end
+    end
+
+    return found, patched
+end
+
 GLOBAL.DURABILITY_DST_DEBUG = function()
     WriteLog("manual status requested; debug_logging=%s", tostring(DEBUG_ENABLED))
     WriteLog(
-        "group settings: sewable-items=%s, other-armor=%s",
+        "group settings: sewable-items=%s, repairable-armor=%s, repair-combine=%s",
         tostring(MODIFY_SEWABLE_ITEMS),
-        tostring(MODIFY_ALL_ARMOR)
+        tostring(MODIFY_ALL_ARMOR),
+        tostring(ENABLE_REPAIR_COMBINE)
     )
 
     for prefab, enabled in pairs(SETTINGS) do
@@ -520,33 +713,22 @@ GLOBAL.DURABILITY_DST_DEBUG = function()
         )
     end
 
-    local sewable_found, sewable_patched = 0, 0
-    local armor_found, armor_patched = 0, 0
-    for _, inst in pairs(GLOBAL.Ents or {}) do
-        if SEWABLE_ITEMS[inst.prefab] then
-            sewable_found = sewable_found + 1
-            if inst._durability_dst_sewable_patched then
-                sewable_patched = sewable_patched + 1
-            end
-        end
-        if inst.components.armor ~= nil
-            and inst.components.inventoryitem ~= nil
-            and inst.components.equippable ~= nil
-            and not SPECIAL_ARMOR[inst.prefab]
-        then
-            armor_found = armor_found + 1
-            if inst._durability_dst_armor_patched then
-                armor_patched = armor_patched + 1
-            end
-        end
-    end
+    local sewable_found, sewable_patched = CountMatchingInstances(
+        function(inst) return SEWABLE_ITEMS[inst.prefab] end,
+        "_durability_dst_sewable_patched"
+    )
+    local armor_found, armor_patched = CountMatchingInstances(
+        IsPatchableRepairableArmor,
+        "_durability_dst_armor_patched"
+    )
+
     WriteLog(
         "sewable-items: spawned=%d, server-patched=%d",
         sewable_found,
         sewable_patched
     )
     WriteLog(
-        "other-armor: spawned=%d, server-patched=%d",
+        "repairable-armor: spawned=%d, server-patched=%d",
         armor_found,
         armor_patched
     )
