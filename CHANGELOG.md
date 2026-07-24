@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.4 - 2026-07-24
+
+- Prepared a new Workshop-uploadable version after synchronizing the source
+  with the working 1.3.3 Steam runtime.
+- Expanded the Steam description and multiplayer diagnostic documentation.
+- No additional gameplay balance changes beyond the recovered 1.3.3 fixes.
+
+## 1.3.3 - 2026-07-16
+
+- Kept Dreadstone Armor and Dreadstone Helm fully vanilla even when another mod
+  adds a repair component to them.
+- Prevented Dreadstone equipment from becoming eligible for the generic armor
+  persistence and Repair Combine patches.
+- Switched Bone Helm refuelling to the item-aware fuel callback and played the
+  vanilla Nightmare Fuel sound from the player when available, including on
+  dedicated servers.
+- Routed Repair Combine feedback through the player's replicated vanilla repair
+  event so the HUD sound works reliably on dedicated servers.
+
 ## 1.3.0 - 2026-07-13
 
 - Added Repair Combine: use one matching armor, fueled or finiteuses item on

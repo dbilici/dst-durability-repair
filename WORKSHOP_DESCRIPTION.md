@@ -1,42 +1,62 @@
-# Durability & Repair
+[h1]Durability & Repair[/h1]
 
-Repairable equipment is unequipped when its durability reaches zero and waits
-for repair, except Yellow Amulet, which stays equipped but inert. Non-repairable
-armor keeps the vanilla behavior and breaks. Matching durable items can also be
-combined to merge durability.
+Repairable equipment waits for repair instead of disappearing at zero
+durability. Non-repairable armor keeps its vanilla break behavior.
 
-## Features
+[h2]Features[/h2]
 
-- **Repair Combine:** use one matching item on another to add their durability
-  percentages together, up to 100%. The material item is consumed.
-- **Yellow Amulet:** stays equipped at zero fuel, but its light, bloom, movement
-  speed, sanity and shadow-level effects are disabled until refueled.
-- **Eye Mask & Shield of Terror:** unequip and persist at zero durability. They
-  cannot be equipped again until fed and repaired.
-- **Bone Helm:** persists at zero, cannot be equipped while broken and accepts
-  Nightmare Fuel; each fuel restores 25% durability.
-- **Sewable equipment:** persists, unequips and becomes non-equippable at zero
-  until repaired with a Sewing Kit.
-- **Repairable armor:** persists, unequips and becomes non-equippable at zero
-  until repaired. If a matching usable replacement is in inventory, it is
-  equipped after the broken item is unequipped. Non-repairable armor breaks
-  normally.
-- **Thermal Stone:** has unlimited durability and hides the durability percentage.
+[list]
+[*][b]Repair Combine:[/b] use one matching armor, fueled, or finite-use item on another. The material item's remaining percentage is added to the target, capped at 100%, and the material item is consumed.
+[*][b]Yellow Amulet:[/b] stays equipped at zero fuel but becomes inert. Light, bloom, speed, sanity, and shadow-level effects return after refuelling.
+[*][b]Eye Mask and Shield of Terror:[/b] persist and unequip at zero. Feed them before equipping again.
+[*][b]Bone Helm:[/b] persists and unequips at zero. Each Nightmare Fuel restores 25% durability.
+[*][b]Sewable equipment:[/b] persists, unequips, and remains blocked until repaired with a Sewing Kit.
+[*][b]Repairable armor:[/b] persists and unequips at zero. A usable matching replacement in the inventory is equipped when possible.
+[*][b]Thermal Stone:[/b] no longer wears out and no longer shows a durability percentage.
+[*][b]Dreadstone equipment:[/b] remains completely vanilla and is excluded from Repair Combine.
+[/list]
 
-All players must have the mod enabled.
+[h2]Configuration[/h2]
 
-Each item can be enabled or disabled separately in the world mod settings.
-Optional debug logging and the `DURABILITY_DST_DEBUG()` server-console command
-help diagnose multiplayer installation and patching issues.
+Every gameplay group can be enabled or disabled independently:
 
----
+[list]
+[*]Repair Combine
+[*]Sewable items
+[*]Repairable armor
+[*]Yellow Amulet
+[*]Eye Mask
+[*]Shield of Terror
+[*]Bone Helm
+[*]Infinite Thermal Stone
+[/list]
 
-# Türkçe
+All gameplay options default to [b]Enabled[/b]. Debug Logging defaults to
+[b]Disabled[/b].
 
-Tamir edilebilen ekipmanlar dayanıklılık sıfıra ulaştığında otomatik çıkarılır
-ve tamir edilene kadar yeniden takılamaz; Yellow Amulet ise takılı kalır ama
-etkisizleşir. Aynı prefab'a sahip dayanıklılık kullanan ekipmanlar
-birleştirilebilir; kaynak eşyanın kalan dayanıklılığı hedefe eklenir ve kaynak
-eşya tüketilir. Aynı eşyadan sağlam bir yedek varsa equip edilmeye çalışılır.
-Tamir edilemeyen zırhlar normal şekilde kırılır. Thermal Stone aşınmaz; Bone
-Helm ise Nightmare Fuel ile doldurulabilir.
+[h2]Multiplayer and troubleshooting[/h2]
+
+The server and every joining player must install and enable the same version.
+Configuration belongs to the world/host.
+
+If an item behaves differently on the host and a client, enable Debug Logging,
+restart the world, reproduce the problem, and include both the affected
+client's log and the shard's server log. The host/server console command
+[code]DURABILITY_DST_DEBUG()[/code] reports effective settings, spawned target
+items, successful server patches, and patch errors.
+
+Version: 1.3.4
+
+[hr][/hr]
+
+[h1]Türkçe[/h1]
+
+Tamir edilebilen ekipmanlar dayanıklılık sıfıra ulaştığında kaybolmaz; otomatik
+çıkarılır ve tamir edilene kadar yeniden takılamaz. Yellow Amulet takılı kalır
+ama yakıt doldurulana kadar etkisizleşir. Aynı tür dayanıklılık kullanan iki
+eşya birleştirilebilir; kaynak eşyanın kalan yüzdesi hedefe eklenir ve kaynak
+eşya tüketilir. Tamir edilemeyen zırhlar normal şekilde kırılır.
+
+Thermal Stone aşınmaz. Bone Helm, Nightmare Fuel ile her kullanımda %25 tamir
+edilebilir. Dreadstone Armor ve Dreadstone Helm tamamen vanilla davranışını
+korur. Bütün oynanış grupları dünya ayarlarından ayrı ayrı kapatılabilir.

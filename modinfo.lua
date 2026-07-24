@@ -6,7 +6,7 @@ breaks normally. Matching items can be combined to merge durability, and
 Thermal Stones no longer wear out.
 ]]
 author = "Dogan"
-version = "1.3.0"
+version = "1.3.4"
 icon_atlas = "modicon.xml"
 icon = "modicon.tex"
 
