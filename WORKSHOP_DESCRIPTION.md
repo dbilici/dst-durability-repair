@@ -47,16 +47,5 @@ items, successful server patches, and patch errors.
 
 Version: 1.3.4
 
-[hr][/hr]
-
-[h1]Türkçe[/h1]
-
-Tamir edilebilen ekipmanlar dayanıklılık sıfıra ulaştığında kaybolmaz; otomatik
-çıkarılır ve tamir edilene kadar yeniden takılamaz. Yellow Amulet takılı kalır
-ama yakıt doldurulana kadar etkisizleşir. Aynı tür dayanıklılık kullanan iki
-eşya birleştirilebilir; kaynak eşyanın kalan yüzdesi hedefe eklenir ve kaynak
-eşya tüketilir. Tamir edilemeyen zırhlar normal şekilde kırılır.
-
-Thermal Stone aşınmaz. Bone Helm, Nightmare Fuel ile her kullanımda %25 tamir
-edilebilir. Dreadstone Armor ve Dreadstone Helm tamamen vanilla davranışını
-korur. Bütün oynanış grupları dünya ayarlarından ayrı ayrı kapatılabilir.
+Source code and bug reports:
+https://github.com/dbilici/dst-durability-repair
