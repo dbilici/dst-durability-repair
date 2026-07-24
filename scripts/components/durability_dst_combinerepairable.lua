@@ -93,8 +93,11 @@ function DurabilityCombineRepairable:Repair(doer, material)
     target_component:SetPercent(math.min(target_percent + material_percent, 1))
     ConsumeRepairMaterial(material)
 
-    if doer ~= nil and doer.SoundEmitter ~= nil then
-        doer.SoundEmitter:PlaySound("dontstarve/common/repair_with_kit")
+    if doer ~= nil then
+        -- Match the vanilla Sewing Kit path. player_classified replicates this
+        -- event to the repairing player and plays the repair_clothing HUD sound,
+        -- so it also works reliably on dedicated servers.
+        doer:PushEvent("repair")
     end
 
     return true

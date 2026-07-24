@@ -1,5 +1,13 @@
 # Durability & Repair
 
+## Yayın durumu
+
+- Sürüm: `1.3.4`
+- Steam Workshop ID: `3759186161`
+- Steam Workshop görünürlüğü: Friends Only
+- Public öncesi: temiz paket yeniden yükleme, subscribed-copy smoke testi ve
+  görünürlük değişikliği
+
 Bu DST modu özel ekipmanların kırılma davranışlarını değiştirir:
 
 - Yellow Amulet (`yellowamulet` / Magiluminescence)
@@ -29,6 +37,8 @@ Bu DST modu özel ekipmanların kırılma davranışlarını değiştirir:
 - Otomatik çıkarılan ekipmandan envanterde aynı prefab'ın sağlam bir kopyası
   varsa, yedek equip edilmeye çalışılır.
 - Tamir edilemeyen zırhlar vanilla davranışını korur ve kırılır.
+- Dreadstone Armor ve Dreadstone Helm tamamen vanilla davranışını korur ve
+  Repair Combine kapsamına girmez.
 - Thermal Stone artık sıcak-soğuk döngülerinde dayanıklılık kaybetmez ve
   envanterde durability yüzdesi göstermez.
 
@@ -45,7 +55,7 @@ then inspect `client_log.txt` and the shard's `server_log.txt`. A working server
 patch prints messages such as:
 
 ```text
-[Durability & Repair 1.3.0][server] yellowamulet: applying persistent fuel patch
+[Durability & Repair 1.3.4][server] yellowamulet: applying persistent fuel patch
 ```
 
 If only `[client] ... component missing` appears and no matching `[server]`

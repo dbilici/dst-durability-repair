@@ -1,4 +1,4 @@
-local VERSION = "1.3.0"
+local VERSION = "1.3.4"
 local DEBUG_ENABLED = GetModConfigData("debug_logging") == true
 
 local function RuntimeName()
@@ -92,6 +92,14 @@ local PERSISTENT_SPECIAL_ARMOR = {
     skeletonhat = true,
 }
 
+-- Dreadstone equipment intentionally stays completely vanilla. Keep this
+-- explicit so another mod adding a repair component cannot make it eligible
+-- for our generic armor or Repair Combine patches.
+local VANILLA_ONLY_PREFABS = {
+    armordreadstone = true,
+    dreadstonehat = true,
+}
+
 DebugLog("modmain loaded")
 
 local function IsMasterSim()
@@ -109,6 +117,7 @@ local function IsPatchableRepairableArmor(inst)
         and inst.components.inventoryitem ~= nil
         and inst.components.equippable ~= nil
         and HasRepairPath(inst)
+        and not VANILLA_ONLY_PREFABS[inst.prefab]
         and not PERSISTENT_SPECIAL_ARMOR[inst.prefab]
 end
 
@@ -120,6 +129,7 @@ end
 
 local function IsCombineRepairCandidate(inst)
     return inst.prefab ~= "heatrock"
+        and not VANILLA_ONLY_PREFABS[inst.prefab]
         and inst.components.inventoryitem ~= nil
         and HasCombinableDurability(inst)
 end
@@ -498,10 +508,15 @@ local function MakeBoneHelmFueled(inst)
         fueled.currentfuel = fueled.maxfuel * self:GetPercent()
     end
 
-    fueled:SetTakeFuelFn(function(item)
+    fueled:SetTakeFuelItemFn(function(item, fuel_item, fuel_value, doer)
         DebugLog("skeletonhat accepted Nightmare Fuel")
         armor:SetPercent(fueled:GetPercent())
-        if item.SoundEmitter ~= nil then
+        -- Match the Yellow Amulet's vanilla refuel sound. Playing it from the
+        -- doer is reliable while the helm is inside an inventory, including on
+        -- dedicated servers; fall back to the item for non-player refuelling.
+        if doer ~= nil and doer.SoundEmitter ~= nil then
+            doer.SoundEmitter:PlaySound("dontstarve/common/nightmareAddFuel")
+        elseif item.SoundEmitter ~= nil then
             item.SoundEmitter:PlaySound("dontstarve/common/nightmareAddFuel")
         end
     end)
