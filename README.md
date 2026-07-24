@@ -1,46 +1,46 @@
 # Durability & Repair
 
-## Yayın durumu
+## Release status
 
-- Sürüm: `1.3.4`
+- Version: `1.3.4`
 - Steam Workshop ID: `3759186161`
-- Steam Workshop görünürlüğü: Friends Only
-- Public öncesi: temiz paket yeniden yükleme, subscribed-copy smoke testi ve
-  görünürlük değişikliği
+- Steam Workshop visibility: Public
+- Workshop URL: https://steamcommunity.com/sharedfiles/filedetails/?id=3759186161
 
-Bu DST modu özel ekipmanların kırılma davranışlarını değiştirir:
+This DST mod changes how selected equipment behaves when its durability reaches
+zero:
 
 - Yellow Amulet (`yellowamulet` / Magiluminescence)
 - Eye Mask (`eyemaskhat`)
 - Shield of Terror (`shieldofterror`)
 - Bone Helm (`skeletonhat`)
 - Thermal Stone (`heatrock`)
-- Sewing Kit ile tamir edilebilen kıyafet ve ekipmanlar
-- Tamir yolu olan diğer zırhlar
-- Aynı prefab'a sahip dayanıklılık kullanan ekipmanlar
+- Clothing and equipment repairable with a Sewing Kit
+- Other armor with an existing repair path
+- Condition-tracked equipment that shares the same prefab
 
-## Davranışlar
+## Behavior
 
-- Aynı prefab'a sahip armor, fueled veya finiteuses component'li iki ekipman
-  birleştirilebilir. Kaynak eşyanın kalan dayanıklılığı hedef eşyaya eklenir,
-  hedef en fazla %100'e çıkar ve kaynak eşya tüketilir.
-- Yellow Amulet sıfır yakıtta takılı kalır; ışık, bloom, hız, sanity ve shadow
-  level etkileri kapanır. Yakıt doldurulunca yeniden çalışır.
-- Eye Mask ve Shield of Terror sıfırda kaybolmaz, otomatik çıkarılır ve tamir
-  edilene kadar yeniden kuşanılamaz.
-- Bone Helm sıfırda kaybolmaz ve tamir edilene kadar giyilemez. Nightmare Fuel
-  kabul eder; her Nightmare Fuel dayanıklılığın yüzde 25'ini doldurur.
-- Dikilebilir ekipmanlar sıfırda kaybolmaz, otomatik çıkarılır ve Sewing Kit ile
-  tamir edilene kadar giyilemez.
-- Tamir yolu olan diğer zırhlar sıfırda kaybolmaz, otomatik çıkarılır ve tamir
-  edilene kadar giyilemez veya koruma sağlamaz.
-- Otomatik çıkarılan ekipmandan envanterde aynı prefab'ın sağlam bir kopyası
-  varsa, yedek equip edilmeye çalışılır.
-- Tamir edilemeyen zırhlar vanilla davranışını korur ve kırılır.
-- Dreadstone Armor ve Dreadstone Helm tamamen vanilla davranışını korur ve
-  Repair Combine kapsamına girmez.
-- Thermal Stone artık sıcak-soğuk döngülerinde dayanıklılık kaybetmez ve
-  envanterde durability yüzdesi göstermez.
+- Two armor, fueled, or finite-use items with the same prefab can be combined.
+  The material item's remaining percentage is added to the target, capped at
+  100%, and the material item is consumed.
+- Yellow Amulet stays equipped at zero fuel, but its light, bloom, speed,
+  sanity, and shadow-level effects turn off until it is refuelled.
+- Eye Mask and Shield of Terror persist at zero, unequip automatically, and
+  cannot be equipped again until repaired.
+- Bone Helm persists at zero and remains blocked until repaired. Each Nightmare
+  Fuel restores 25% durability.
+- Sewable equipment persists, unequips automatically, and remains blocked until
+  repaired with a Sewing Kit.
+- Other armor with a repair path persists at zero, unequips automatically, and
+  cannot be equipped or provide protection until repaired.
+- When an item is automatically unequipped, the mod tries to equip a usable
+  replacement with the same prefab from the inventory.
+- Non-repairable armor keeps its vanilla break behavior.
+- Dreadstone Armor and Dreadstone Helm remain completely vanilla and are
+  excluded from Repair Combine.
+- Thermal Stone no longer loses durability through temperature cycles and no
+  longer displays a durability percentage in the inventory.
 
 ## Configuration
 
@@ -71,5 +71,5 @@ DURABILITY_DST_DEBUG()
 This reports each setting, the number of spawned target items and how many were
 patched on that runtime.
 
-> Not: Ham Yellow Gem (`yellowgem`) dayanıklılık kullanan veya kuşanılan bir
-> eşya değildir. Bu nedenle burada Yellow Amulet hedeflenmiştir.
+> Note: The raw Yellow Gem (`yellowgem`) is neither condition-tracked nor
+> equippable. The Yellow Amulet is therefore the intended target.
