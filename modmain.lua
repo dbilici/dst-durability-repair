@@ -1,4 +1,4 @@
-local VERSION = "1.3.4"
+local VERSION = "1.3.5"
 local DEBUG_ENABLED = GetModConfigData("debug_logging") == true
 
 local function RuntimeName()
@@ -36,11 +36,19 @@ local function SettingEnabled(name)
     return GetModConfigData(name) ~= false
 end
 
+local function SettingExplicitlyEnabled(name)
+    return GetModConfigData(name) == true
+end
+
+local DREADSTONE_ENABLED = SettingExplicitlyEnabled("enable_dreadstone")
+
 local SETTINGS = {
     yellowamulet = SettingEnabled("enable_yellowamulet"),
     eyemaskhat = SettingEnabled("enable_eyemaskhat"),
     shieldofterror = SettingEnabled("enable_shieldofterror"),
     skeletonhat = SettingEnabled("enable_skeletonhat"),
+    armordreadstone = DREADSTONE_ENABLED,
+    dreadstonehat = DREADSTONE_ENABLED,
     heatrock = SettingEnabled("enable_heatrock"),
 }
 
@@ -92,10 +100,9 @@ local PERSISTENT_SPECIAL_ARMOR = {
     skeletonhat = true,
 }
 
--- Dreadstone equipment intentionally stays completely vanilla. Keep this
--- explicit so another mod adding a repair component cannot make it eligible
--- for our generic armor or Repair Combine patches.
-local VANILLA_ONLY_PREFABS = {
+-- Dreadstone uses its own opt-in patch. Keep it out of the generic armor and
+-- Repair Combine paths even when another mod adds a repair component.
+local DREADSTONE_PREFABS = {
     armordreadstone = true,
     dreadstonehat = true,
 }
@@ -117,7 +124,7 @@ local function IsPatchableRepairableArmor(inst)
         and inst.components.inventoryitem ~= nil
         and inst.components.equippable ~= nil
         and HasRepairPath(inst)
-        and not VANILLA_ONLY_PREFABS[inst.prefab]
+        and not DREADSTONE_PREFABS[inst.prefab]
         and not PERSISTENT_SPECIAL_ARMOR[inst.prefab]
 end
 
@@ -129,7 +136,7 @@ end
 
 local function IsCombineRepairCandidate(inst)
     return inst.prefab ~= "heatrock"
-        and not VANILLA_ONLY_PREFABS[inst.prefab]
+        and not DREADSTONE_PREFABS[inst.prefab]
         and inst.components.inventoryitem ~= nil
         and HasCombinableDurability(inst)
 end
@@ -287,7 +294,7 @@ local function WatchTagsWhileEmpty(inst, component_name, tags)
     UpdateTags(inst)
 end
 
-local function MakePersistentArmor(inst, disabled_tags)
+local function MakePersistentArmor(inst, disabled_tags, allow_empty_equip)
     if inst._durability_dst_armor_patched then
         return
     end
@@ -331,7 +338,32 @@ local function MakePersistentArmor(inst, disabled_tags)
     end
 
     WatchTagsWhileEmpty(inst, "armor", disabled_tags)
-    RestrictEquipWhileEmpty(inst, "armor")
+    if allow_empty_equip then
+        inst:AddTag("show_broken_ui")
+    else
+        RestrictEquipWhileEmpty(inst, "armor")
+    end
+end
+
+local DREADSTONE_DISABLED_TAGS = {
+    armordreadstone = {
+        "hardarmor",
+        "shadow_item",
+        "shadowlevel",
+    },
+    dreadstonehat = {
+        "hardarmor",
+        "shadow_item",
+        "shadowlevel",
+        "waterproofer",
+    },
+}
+
+local function MakePersistentDreadstoneArmor(inst)
+    MakePersistentArmor(inst, DREADSTONE_DISABLED_TAGS[inst.prefab], true)
+    if inst._durability_dst_armor_patched then
+        inst._durability_dst_patch = "dreadstone"
+    end
 end
 
 local function MakePersistentSewableItem(inst)
@@ -637,6 +669,8 @@ RegisterPrefabPatch("shieldofterror", MakePersistentArmor)
 
 RegisterPrefabPatch("heatrock", MakeInfiniteThermalStone)
 RegisterPrefabPatch("skeletonhat", MakeBoneHelmFueled)
+RegisterPrefabPatch("armordreadstone", MakePersistentDreadstoneArmor)
+RegisterPrefabPatch("dreadstonehat", MakePersistentDreadstoneArmor)
 
 if MODIFY_SEWABLE_ITEMS then
     for prefab in pairs(SEWABLE_ITEMS) do

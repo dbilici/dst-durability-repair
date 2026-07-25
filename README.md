@@ -2,7 +2,7 @@
 
 ## Release status
 
-- Version: `1.3.4`
+- Version: `1.3.5`
 - Steam Workshop ID: `3759186161`
 - Steam Workshop visibility: Public
 - Workshop URL: https://steamcommunity.com/sharedfiles/filedetails/?id=3759186161
@@ -14,6 +14,7 @@ zero:
 - Eye Mask (`eyemaskhat`)
 - Shield of Terror (`shieldofterror`)
 - Bone Helm (`skeletonhat`)
+- Dreadstone Armor (`armordreadstone`) and Dreadstone Helm (`dreadstonehat`)
 - Thermal Stone (`heatrock`)
 - Clothing and equipment repairable with a Sewing Kit
 - Other armor with an existing repair path
@@ -37,16 +38,20 @@ zero:
 - When an item is automatically unequipped, the mod tries to equip a usable
   replacement with the same prefab from the inventory.
 - Non-repairable armor keeps its vanilla break behavior.
-- Dreadstone Armor and Dreadstone Helm remain completely vanilla and are
+- Dreadstone support is disabled by default. When enabled, Dreadstone Armor and
+  Dreadstone Helm persist and unequip at zero, remain equippable so their
+  normal equipped self-repair can restart, and provide no protection while
+  empty. Vanilla matching replacement behavior is preserved. They remain
   excluded from Repair Combine.
 - Thermal Stone no longer loses durability through temperature cycles and no
   longer displays a durability percentage in the inventory.
 
 ## Configuration
 
-Every affected item has an individual **Enabled / Disabled** setting. Settings
-are stored per world and must be enabled by the host/server when adding the mod
-to an existing multiplayer world.
+Every affected item has an individual **Enabled / Disabled** setting.
+Dreadstone support defaults to **Disabled**; the existing gameplay options
+remain enabled by default. Settings are stored per world and must be enabled by
+the host/server when adding the mod to an existing multiplayer world.
 
 ## Multiplayer diagnostics
 
@@ -55,7 +60,7 @@ then inspect `client_log.txt` and the shard's `server_log.txt`. A working server
 patch prints messages such as:
 
 ```text
-[Durability & Repair 1.3.4][server] yellowamulet: applying persistent fuel patch
+[Durability & Repair 1.3.5][server] yellowamulet: applying persistent fuel patch
 ```
 
 If only `[client] ... component missing` appears and no matching `[server]`

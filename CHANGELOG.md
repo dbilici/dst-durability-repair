@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.5 - 2026-07-25
+
+- Added optional Dreadstone Armor and Dreadstone Helm persistence, disabled by
+  default.
+- When enabled, Dreadstone equipment no longer disappears at zero durability.
+  It unequips, allows the vanilla matching replacement behavior, and remains
+  equippable at zero so its normal equipped self-repair can restart.
+- Disabled absorption, planar defense, shadow resistance, waterproofing, and
+  protection-related tags while Dreadstone equipment is at zero durability.
+- Updated the Steam-visible author metadata to `k0za1ak`.
+
 ## 1.3.4 - 2026-07-24
 
 - Prepared a new Workshop-uploadable version after synchronizing the source

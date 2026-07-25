@@ -2,11 +2,12 @@ name = "Durability & Repair"
 description = [[
 Repairable equipment is unequipped at zero durability and waits for repair,
 except Yellow Amulet, which stays equipped but inert. Non-repairable armor
-breaks normally. Matching items can be combined to merge durability, and
-Thermal Stones no longer wear out.
+breaks normally. Optional Dreadstone support keeps broken pieces equippable
+for self-repair without protection. Matching items can be combined to merge
+durability, and Thermal Stones no longer wear out.
 ]]
-author = "Dogan"
-version = "1.3.4"
+author = "k0za1ak"
+version = "1.3.5"
 icon_atlas = "modicon.xml"
 icon = "modicon.tex"
 
@@ -79,6 +80,12 @@ configuration_options = {
         "Modify Bone Helm",
         "Keep it at zero, block equipping and accept Nightmare Fuel repairs.",
         true
+    ),
+    ToggleOption(
+        "enable_dreadstone",
+        "Modify Dreadstone Equipment",
+        "Keep Armor and Helm at zero, allow broken equipping for self-repair, and disable protection until repaired.",
+        false
     ),
     ToggleOption(
         "enable_heatrock",
