@@ -1,5 +1,7 @@
 # Durability & Repair
 
+![Durability & Repair](workshop_preview.png)
+
 ## Release status
 
 - Version: `1.3.5`
